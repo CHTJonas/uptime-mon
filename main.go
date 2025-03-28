@@ -19,8 +19,17 @@ func main() {
 		signal.Notify(reload, syscall.SIGHUP)
 		for range reload {
 			fmt.Println("Received SIGHUP: reloading config")
-			config.Store(loadConfig())
+			configFromFile, err := loadConfig()
+			if err != nil {
+				fmt.Println("New config could not loaded - continuing to use existing config")
+			} else {
+				config.Store(configFromFile)
+			}
 		}
+	}()
+
+	defer func() {
+		fmt.Println("So long, and thanks for all the fish")
 	}()
 
 	quit := make(chan os.Signal, 1)
