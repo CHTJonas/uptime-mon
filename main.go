@@ -53,28 +53,19 @@ func testLoop() {
 				if strings.Contains(err.Error(), "Client.Timeout") {
 					err = fmt.Errorf("response time was greater than %d milliseconds", t.MaxResponseTime)
 				}
-				errStr := fmt.Sprintf("Test failed: %s: %s", t.Name, err)
-				debugPrintLn(errStr)
+				debugPrintf("Test failed: %s: %s\n", t.Name, err)
 				if t.ShouldNotify() && !t.notified {
-					err := notify(errStr)
-					if err != nil {
-						fmt.Println("error sending test failure Slack notification:", err)
-					} else {
-						debugPrintLn("successfully sent test failure Slack notification")
-						t.notified = true
-					}
+					msg := getMessage("failed", t.Name, err)
+					go notifyRetry(msg)
+					t.notified = true
 				}
 			} else {
 				debugPrintLn("Test successful:", t.Name)
 				if t.notified {
-					err := notifyf("Test recovered: %s", t.Name)
-					if err != nil {
-						fmt.Println("error sending test recovery Slack notification:", err)
-					} else {
-						debugPrintLn("successfully sent test recovery Slack notification")
-					}
+					msg := getMessage("recovered", t.Name, nil)
+					go notifyRetry(msg)
+					t.notified = false
 				}
-				t.notified = false
 			}
 		}(c.tests[i])
 		time.Sleep(duration)

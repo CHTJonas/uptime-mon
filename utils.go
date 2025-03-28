@@ -17,3 +17,10 @@ func debugPrintLn(a ...any) (n int, err error) {
 	}
 	return 0, nil
 }
+
+func debugPrintf(format string, a ...any) (n int, err error) {
+	if version == "dev" {
+		fmt.Printf(format, a...)
+	}
+	return 0, nil
+}

@@ -1,8 +1,11 @@
 module github.com/CHTJonas/uptime-mon
 
-go 1.17
+go 1.23
+
+toolchain go1.24.0
 
 require (
+	github.com/cenkalti/backoff/v5 v5.0.2
 	github.com/slack-go/slack v0.12.1
 	github.com/spf13/viper v1.9.0
 )
