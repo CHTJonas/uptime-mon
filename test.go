@@ -139,11 +139,13 @@ func (t *Test) innerRun(networkOverride string) (err error) {
 			return fmt.Errorf("%s header did not match %s", k, v)
 		}
 	}
-	matched, err := regexp.MatchString(t.ContentRegexp, string(bodyBytes))
+	body := string(bodyBytes)
+	matched, err := regexp.MatchString(t.ContentRegexp, body)
 	if err != nil {
 		return err
 	}
 	if !matched {
+		debugPrintLn("body was:", body)
 		return fmt.Errorf("response body did not match %s", t.ContentRegexp)
 	}
 	return nil
